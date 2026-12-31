@@ -10,6 +10,6 @@
   "repository": "https://github.com/divyansh-dev930/in-memory-database",
   "description": "In-Memory Key-Value Database \u00b7 Storage \u00b7 Eviction policies",
   "engines": {
-    "node": ">=22"
+    "node": ">=24.12.0"
   }
 }

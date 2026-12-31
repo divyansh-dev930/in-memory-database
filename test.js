@@ -22,3 +22,13 @@ test("FIFO ignores hits while LRU refreshes recency", () => {
   assert(!replay(trace, 2, "FIFO").map.has("a"));
   assert(replay(trace, 2, "LRU").map.has("a"));
 });
+import { atomicBatch } from "./public/engine.js";
+test("atomic batch restores data, frequencies and counters on error", () => {
+  const db = new Cache(2);
+  db.run("SET key value");
+  assert.throws(() => atomicBatch(db, ["GET key", "SET new 1", "unknown"]));
+  assert.equal(db.hits, 0);
+  assert.equal(db.map.size, 1);
+  assert.equal(db.map.get("key").freq, 1);
+  assert.deepEqual(atomicBatch(db, ["SET new 1", "GET new"]), ["OK", "1"]);
+});

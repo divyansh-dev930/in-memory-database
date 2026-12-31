@@ -68,3 +68,12 @@ export function replay(keys, size, policy) {
   for (const k of keys) if (c.get(k) === null) c.set(k, k);
   return c;
 }
+// Execute on a private copy, publishing it only if every command succeeded.
+export function atomicBatch(db, lines) {
+  const next = Object.assign(new Cache(db.capacity, db.policy), db, {
+    map: structuredClone(db.map),
+  });
+  const results = lines.map((line) => next.run(line));
+  Object.assign(db, next);
+  return results;
+}

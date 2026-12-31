@@ -1,4 +1,4 @@
-import { Cache, replay } from "./engine.js";
+import { Cache, replay, atomicBatch } from "./engine.js";
 import { $, item, show, save, read, download } from "./ui.js";
 $("app").innerHTML =
   `<div class="grid"><div><article><h2>Command console</h2><div class="row"><input id="size" aria-label="Capacity" type="number" min="1" max="100" value="3"><select id="policy" aria-label="Policy"><option>LRU</option><option>LFU</option><option>FIFO</option></select><button id="reset" class="alt">Reset cache</button></div>
@@ -7,7 +7,7 @@ $("app").innerHTML =
 SET user Divyansh 60
 GET api
 GET unknown</textarea>
-<div class="row"><button id="run">Run batch</button><button id="save" class="alt">Save snapshot</button><button id="load" class="alt">Restore</button></div><pre id="log">Ready for commands.</pre></article></div>
+<div class="row"><button id="run">Run batch</button><button id="atomic">Run atomically</button><button id="save" class="alt">Save snapshot</button><button id="load" class="alt">Restore</button></div><pre id="log">Ready for commands.</pre></article></div>
 <div><article><h2>Memory · oldest first</h2><progress id="bar"></progress><p id="stats"></p><div id="keys"></div><button id="export" class="alt">Export state</button></article>
 <article><h2>Policy replay</h2><p>Space-separated requests, using the capacity above. Misses populate the cache.</p><input id="trace" aria-label="Trace" value="a a a b c d a a b e a"><button id="compare">Compare policies</button><pre id="result"></pre></article></div></div>`;
 let db = new Cache(3);
@@ -97,3 +97,15 @@ show("In memory · save a snapshot before refreshing");
 $("run").click();
 $("compare").click();
 setInterval(paint, 1000);
+$("atomic").onclick = () => {
+  try {
+    $("log").textContent = atomicBatch(
+      db,
+      $("input").value.trim().split("\n"),
+    ).join("\n");
+    paint();
+    show("Batch committed");
+  } catch (e) {
+    show("Rolled back · " + e.message);
+  }
+};

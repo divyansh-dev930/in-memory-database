@@ -1,0 +1,6 @@
+services:
+  store:
+    build: .
+    ports: ["127.0.0.1:6380:6380"]
+    read_only: true
+    cap_drop: [ALL]
